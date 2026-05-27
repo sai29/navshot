@@ -1,11 +1,9 @@
 package main
 
 import (
-	"expvar"
-	"flag"
+	"fmt"
 	"navshot/internal/jsonlog"
 	"os"
-	"runtime"
 	"sync"
 )
 
@@ -21,25 +19,18 @@ type application struct {
 }
 
 func main() {
-	var cfg config
-
-	flag.IntVar(&cfg.port, "port", 4000, "API server port")
-	flag.StringVar(&cfg.env, "env", "development", "Environment (development|staging|production")
-
-	flag.Parse()
-
-	logger := jsonlog.NewLogger(os.Stdout, jsonlog.LevelInfo)
-
-	expvar.Publish("goroutines", expvar.Func(func() interface{} {
-		return runtime.NumGoroutine()
-	}))
-
-	app := &application{
-		config: cfg,
-		logger: logger,
+	if len(os.Args) < 2 {
+		fmt.Println("Not enough arguments")
+		os.Exit(1)
 	}
 
-	if err := app.serve(); err != nil {
-		logger.PrintFatal(err, nil)
+	cmd := os.Args[1]
+
+	switch cmd {
+	case "list":
+		runList()
+	default:
+		fmt.Fprintf(os.Stderr, "unknown command: %s\n", cmd)
+		printUsage()
 	}
 }
