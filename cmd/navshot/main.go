@@ -18,17 +18,27 @@ type application struct {
 	wg     sync.WaitGroup
 }
 
+const defaultDBPath = "funds.db"
+
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Println("Not enough arguments")
+		printUsage()
 		os.Exit(1)
 	}
 
 	cmd := os.Args[1]
 
 	switch cmd {
+	case "serve":
+		runServe()
+	case "fetch":
+		runFetch()
 	case "list":
 		runList()
+	case "backfill":
+		runBackFill()
+	case "daily":
+		runDaily()
 	default:
 		fmt.Fprintf(os.Stderr, "unknown command: %s\n", cmd)
 		printUsage()

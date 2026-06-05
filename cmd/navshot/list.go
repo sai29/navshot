@@ -3,5 +3,5 @@ package main
 import "fmt"
 
 func runList() {
-	fmt.Println("run List")
+	fmt.Println("list: not implemented yet db:", defaultDBPath)
 }
