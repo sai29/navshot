@@ -10,11 +10,11 @@ import (
 	"strings"
 )
 
-type envelope map[string]interface{}
+type envelope map[string]any
 
 func (app *application) writeJSON(w http.ResponseWriter, status int, data envelope,
-	headers http.Header) error {
-
+	headers http.Header,
+) error {
 	js, err := json.MarshalIndent(data, "", "\t")
 	if err != nil {
 		return err
@@ -36,8 +36,7 @@ func (app *application) writeJSON(w http.ResponseWriter, status int, data envelo
 	return nil
 }
 
-func (app *application) readJSON(w http.ResponseWriter, r *http.Request, dst interface{}) error {
-
+func (app *application) readJSON(w http.ResponseWriter, r *http.Request, dst any) error {
 	maxBytes := 1_048_576
 	r.Body = http.MaxBytesReader(w, r.Body, int64(maxBytes))
 
@@ -94,7 +93,6 @@ func (app *application) readJSON(w http.ResponseWriter, r *http.Request, dst int
 }
 
 func (app *application) readStrings(qs url.Values, key string, defaultValue string) string {
-
 	s := qs.Get(key)
 
 	if s == "" {
@@ -105,7 +103,6 @@ func (app *application) readStrings(qs url.Values, key string, defaultValue stri
 }
 
 func (app *application) readCSV(qs url.Values, key string, defaultValue []string) []string {
-
 	csv := qs.Get(key)
 
 	if csv == "" {
@@ -116,11 +113,9 @@ func (app *application) readCSV(qs url.Values, key string, defaultValue []string
 }
 
 func (app *application) background(fn func()) {
-
 	app.wg.Add(1)
 
 	go func() {
-
 		defer app.wg.Done()
 
 		defer func() {

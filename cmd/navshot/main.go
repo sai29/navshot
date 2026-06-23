@@ -36,7 +36,7 @@ func main() {
 	case "list":
 		runList()
 	case "backfill":
-		runBackFill()
+		runbackFill()
 	case "daily":
 		runDaily()
 	default:
