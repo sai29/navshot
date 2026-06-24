@@ -28,7 +28,7 @@ func runbackFill() {
 		os.Exit(1)
 	}
 
-	rows := returns.Compute1Y(points)
+	rows := returns.ComputeReturns(points)
 
 	path := "data/parquet/rolling_returns/119063.parquet"
 
@@ -50,13 +50,13 @@ func runbackFill() {
 		start = 0
 	}
 
-	for i := len(rows) - 1; i >= start; i-- {
-		row := rows[i]
+	// for i := len(rows) - 1; i >= start; i-- {
+	// 	row := rows[i]
 
-		if row.Ret1Y == nil {
-			fmt.Printf("%s  %.4f  null\n", row.Date, row.Nav)
-		} else {
-			fmt.Printf("%s  %.4f  %.2f\n", row.Date, row.Nav, *row.Ret1Y)
-		}
-	}
+	// 	if row.Ret1Y == nil {
+	// 		fmt.Printf("%s  %.4f  null\n", row.Date, row.Nav)
+	// 	} else {
+	// 		fmt.Printf("%s  %.4f  %.2f\n", row.Date, row.Nav, *row.Ret1Y)
+	// 	}
+	// }
 }
