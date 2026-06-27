@@ -6,7 +6,7 @@ import (
 	"os"
 )
 
-func runServe() {
+func runServe() error {
 	app := &application{
 		config: config{
 			port: 8080,
@@ -19,4 +19,5 @@ func runServe() {
 	if err := app.serve(); err != nil {
 		app.logger.PrintFatal(err, nil)
 	}
+	return nil
 }

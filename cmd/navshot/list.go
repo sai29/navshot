@@ -3,26 +3,24 @@ package main
 import (
 	"fmt"
 	"navshot/internal/store"
-	"os"
 )
 
-func runList() {
-	db, err := store.Open(defaultDBPath)
+func runList(dbPath string) error {
+	db, err := store.Open(dbPath)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "list: open db: %v\n", err)
-		os.Exit(1)
+		fmt.Errorf("list: open db: %w\n", err)
 	}
 
 	defer db.Close()
 
 	stats, err := store.LoadStats(db)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "list: query: %v\n", err)
-		os.Exit(1)
+		return fmt.Errorf("list: query: %w\n", err)
 	}
 
-	fmt.Printf("db: %s\n", defaultDBPath)
+	fmt.Printf("db: %s\n", dbPath)
 	fmt.Printf("schemes: %d\n", stats.SchemeCount)
 	fmt.Printf("nav rows: %d\n", stats.NavCount)
 	fmt.Printf("nav dates %s .. %s\n", stats.MinDate, stats.MaxDate)
+	return nil
 }
