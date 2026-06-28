@@ -8,7 +8,7 @@ import (
 func runList(dbPath string) error {
 	db, err := store.Open(dbPath)
 	if err != nil {
-		fmt.Errorf("list: open db: %w\n", err)
+		return fmt.Errorf("list: open db: %w\n", err)
 	}
 
 	defer db.Close()
