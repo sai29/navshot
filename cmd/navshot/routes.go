@@ -12,6 +12,11 @@ func (app *application) routes() http.Handler {
 
 	router.NotFound = http.HandlerFunc(app.notFoundResponse)
 
+	fileServer := http.FileServer(http.Dir("data/parquet/rolling_returns"))
+
+	router.Handler(http.MethodGet, "/data/parquet/rolling_returns/*filepath",
+		http.StripPrefix("/data/parquet/rolling_returns/", fileServer))
+
 	router.MethodNotAllowed = http.HandlerFunc(app.methodNotAllowedResponse)
 
 	router.HandlerFunc(http.MethodGet, "/v1/healthcheck", app.healthcheckHandler)
