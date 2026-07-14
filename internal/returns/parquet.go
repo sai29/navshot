@@ -2,6 +2,7 @@ package returns
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 
 	"github.com/parquet-go/parquet-go"
@@ -30,7 +31,18 @@ func WriteRollingReturns(path string, rows []ReturnRow) error {
 			Ret1M: row.Ret1M,
 		}
 	}
-	return parquet.WriteFile(path, pRows)
+
+	tmp := path + ".tmp"
+	if err := parquet.WriteFile(tmp, pRows); err != nil {
+		return fmt.Errorf("write temp parquet: %w", err)
+	}
+
+	if err := os.Rename(tmp, path); err != nil {
+		_ = os.Remove(tmp)
+		return fmt.Errorf("rename parquet: %w", err)
+	}
+
+	return nil
 }
 
 func RollingReturnsPath(dir string, schemeCode int) string {

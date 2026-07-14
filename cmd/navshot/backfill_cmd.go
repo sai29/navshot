@@ -27,7 +27,7 @@ func newBackfillCmd() *cobra.Command {
 			if err := cfg.validate(); err != nil {
 				return fmt.Errorf("backfill: %w", err)
 			}
-			return runBackfill(dbPath, returns.DefaultRollingReturnsDir, *cfg)
+			return runBackfill(returns.DefaultRollingReturnsDir, *cfg)
 		},
 	}
 
