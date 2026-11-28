@@ -32,6 +32,7 @@ var rootCmd = &cobra.Command{
 func init() {
 	rootCmd.PersistentFlags().StringVar(&dbPath, "db", defaultDBPath, "path to SQLite database")
 
+	rootCmd.AddCommand(newDailyCmd())
 	rootCmd.AddCommand(newBackfillCmd())
 	rootCmd.AddCommand(newListCmd())
 	rootCmd.AddCommand(newServeCommand())

@@ -12,8 +12,6 @@ import (
 	"time"
 )
 
-const testSchemeCode = 119063
-
 func backfillScheme(db *sql.DB, schemeCode int, outDir string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()

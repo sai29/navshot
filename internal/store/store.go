@@ -14,8 +14,16 @@ type Stats struct {
 	MaxDate     string
 }
 
+func OpenWrite(path string) (*sql.DB, error) {
+	return open(path, "rw")
+}
+
 func Open(path string) (*sql.DB, error) {
-	dsn := fmt.Sprintf("file:%s?mode=ro", path)
+	return open(path, "ro")
+}
+
+func open(path, mode string) (*sql.DB, error) {
+	dsn := fmt.Sprintf("file:%s?mode=%s", path, mode)
 
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
