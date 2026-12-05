@@ -4,12 +4,16 @@ import (
 	"bufio"
 	"database/sql"
 	"fmt"
+	"io"
 	"navshot/internal/store"
+	"net/http"
 	"os"
 	"strconv"
 	"strings"
 	"time"
 )
+
+const amfiURL = "https://portal.amfiindia.com/spages/NAVALL.txt"
 
 type navUpdate struct {
 	SchemeCode int
@@ -24,7 +28,17 @@ func runDaily(outDir string, cfg *dailyConfig) error {
 	}
 	defer db.Close()
 
-	rows, err := parseNavFile(cfg)
+	filePath := cfg.File
+	if filePath == "" {
+		path, err := downloadNavFile()
+		if err != nil {
+			return err
+		}
+		defer os.Remove(path)
+		filePath = path
+	}
+
+	rows, err := parseNavFile(filePath, cfg.Date)
 	if err != nil {
 		return err
 	}
@@ -49,6 +63,31 @@ func runDaily(outDir string, cfg *dailyConfig) error {
 			rows[0].SchemeCode, rows[0].Nav, rows[0].Date)
 	}
 	return nil
+}
+
+func downloadNavFile() (string, error) {
+	resp, err := http.Get(amfiURL)
+	if err != nil {
+		return "", fmt.Errorf("download nav: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("download nav:status %d", resp.StatusCode)
+	}
+
+	f, err := os.CreateTemp("", "navall-*.txt")
+	if err != nil {
+		return "", err
+	}
+	defer f.Close()
+
+	if _, err := io.Copy(f, resp.Body); err != nil {
+		os.Remove(f.Name())
+		return "", fmt.Errorf("write nav file: %w", err)
+	}
+
+	return f.Name(), nil
 }
 
 func insertNavs(db *sql.DB, rows []navUpdate) ([]int, error) {
@@ -89,8 +128,8 @@ func insertNavs(db *sql.DB, rows []navUpdate) ([]int, error) {
 	return inserted, tx.Commit()
 }
 
-func parseNavFile(cfg *dailyConfig) ([]navUpdate, error) {
-	f, err := os.Open(cfg.File)
+func parseNavFile(filePath, date string) ([]navUpdate, error) {
+	f, err := os.Open(filePath)
 	if err != nil {
 		return nil, fmt.Errorf("open nav file: %w", err)
 	}
@@ -121,7 +160,7 @@ func parseNavFile(cfg *dailyConfig) ([]navUpdate, error) {
 			continue
 		}
 
-		if parsed.Format("2006-01-02") != cfg.Date {
+		if parsed.Format("2006-01-02") != date {
 			continue
 		}
 

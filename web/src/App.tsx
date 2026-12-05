@@ -1,48 +1,53 @@
 import { useEffect, useState } from 'react'
-import * as duckdb from '@duckdb/duckdb-wasm'
-import duckdb_wasm from '@duckdb/duckdb-wasm/dist/duckdb-eh.wasm?url'
-import DuckDBWorker from '@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js?worker'
+import { queryParquet } from './queryParquet'
+import { SchemeSelect } from './SchemeSelect'
+import { ReturnsChart } from './ReturnChart'
+import type { ReturnPoint } from './types'
 
-async function queryParquet() {
-  const worker = new DuckDBWorker()
-  const db = new duckdb.AsyncDuckDB(new duckdb.ConsoleLogger(), worker)
-  await db.instantiate(duckdb_wasm)
-
-  const res = await fetch('/data/parquet/rolling_returns/119063.parquet')
-  if (!res.ok) throw new Error(`fetch failed: ${res.status}`)
-  const buf = new Uint8Array(await res.arrayBuffer())
-
-
-  await db.registerFileBuffer('scheme.parquet', buf)
-
-  const conn = await db.connect()
-  const result = await conn.query(`
-    SELECT date, nav, ret_1y
-    FROM read_parquet('scheme.parquet')
-    WHERE ret_1y IS NOT NULL
-    ORDER BY date DESC
-    LIMIT 10
-  `)
-
-  const rows = result.toArray().map((r) => r.toJSON())
-  await conn.close()
-  return rows
-}
+const SCHEMES = [
+  { code: '119063', label: '119063' },
+  { code: '100033', label: '100033' },
+  { code: '100034', label: '100034' },
+  { code: '120716', label: '120716' },
+] as const
 
 export default function App() {
-  const [rows, setRows] = useState<unknown[] | null>(null)
+  const [scheme, setScheme] = useState('120716')
+  const [rows, setRows] = useState<ReturnPoint[] | null>(null)
   const [err, setErr] = useState<string | null>(null)
 
   useEffect(() => {
-    queryParquet()
-      .then((data) => {
-        console.log('ducdb rows:', data)
-        setRows(data)
-      })
-      .catch((e) => setErr(String(e)))
-  }, [])
+    let cancelled = false
+    async function load() {
+      setRows(null)
+      setErr(null)
+      try {
+        const data = await queryParquet(scheme)
+        if (!cancelled) setRows(data)
+      } catch (e) {
+        if (!cancelled) setErr(String(e))
+      }
+    }
+    load()
+    return () => {
+      cancelled = true
+    }
+  }, [scheme])
 
   if (err) return <pre> error: {err}</pre>
   if (!rows) return <p>loading duckdb...</p>
-  return <pre>{JSON.stringify(rows,null, 2)}</pre>
+  return (
+    <div style={{ padding: 24, fontFamily: 'sans-serif' }}>
+      <h1>navshot</h1>
+      
+      <SchemeSelect value={scheme} options={SCHEMES} onChange={setScheme} />
+
+      <p>Scheme {scheme} - 1Y rolling return (%)</p>
+      
+      {err && <pre>error: {err}</pre>}
+      {!err && !rows && <p>loading duckdb...</p>}
+      {rows && <ReturnsChart data={rows} />}
+
+    </div>
+  )
 }

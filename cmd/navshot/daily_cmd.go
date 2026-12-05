@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"navshot/internal/returns"
 	"time"
 
@@ -23,9 +22,6 @@ func newDailyCmd() *cobra.Command {
 						and update parquet with rolling returns`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if err := cfg.validate(); err != nil {
-				return fmt.Errorf("daily: %w", err)
-			}
 			return runDaily(returns.DefaultRollingReturnsDir, cfg)
 		},
 	}
@@ -34,12 +30,4 @@ func newDailyCmd() *cobra.Command {
 	f.StringVar(&cfg.Date, "date", time.Now().Format("2006-01-02"), "Nav date to keep")
 	f.StringVar(&cfg.File, "file", "", "path to a saved AMFI NAV file")
 	return cmd
-}
-
-func (c dailyConfig) validate() error {
-	if c.File == "" {
-		return fmt.Errorf("file is required")
-	}
-
-	return nil
 }
