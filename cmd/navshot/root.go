@@ -1,6 +1,7 @@
 package main
 
 import (
+	"database/sql"
 	"navshot/internal/jsonlog"
 	"sync"
 
@@ -14,6 +15,7 @@ type config struct {
 
 type application struct {
 	config config
+	db     *sql.DB
 	logger *jsonlog.Logger
 	wg     sync.WaitGroup
 }

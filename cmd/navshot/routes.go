@@ -21,6 +21,8 @@ func (app *application) routes() http.Handler {
 
 	router.HandlerFunc(http.MethodGet, "/v1/healthcheck", app.healthcheckHandler)
 
+	router.HandlerFunc(http.MethodGet, "/v1/schemes", app.searchSchemesHandler)
+
 	router.Handler(http.MethodGet, "/debug/vars", expvar.Handler())
 
 	return (app.recoverPanic(router))

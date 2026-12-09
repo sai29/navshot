@@ -6,7 +6,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/data': 'http://localhost:8080'
+      '/data': 'http://localhost:8080',
+      '/v1': 'http://localhost:8080'
     },
   },
   optimizeDeps: {

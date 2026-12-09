@@ -8,15 +8,17 @@ type SchemeSelectProps = {
 
 export function SchemeSelect({ value, options, onChange }: SchemeSelectProps) {
   return (
-    <label>
-      Scheme{' '}
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
-        {options.map((s) => (
-          <option key={s.code} value={s.code}>
-            {s.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <div className="horizons" role="group" aria-label="Horizon">
+      {options.map((option) => (
+        <button
+          key={option.code}
+          type="button"
+          className={option.code === value ? 'horizon active' : 'horizon'}
+          onClick={() => onChange(option.code)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
   )
 }
